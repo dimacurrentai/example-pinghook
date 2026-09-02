@@ -40,6 +40,8 @@ func Run(ctx context.Context, t Target) Result {
 	switch t.Kind {
 	case KindHTTP:
 		err = checkHTTP(ctx, t.Addr)
+	case KindTCP:
+		err = checkTCP(ctx, t.Addr)
 	default:
 		err = fmt.Errorf("unsupported check kind %q", t.Kind)
 	}
