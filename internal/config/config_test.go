@@ -1,0 +1,53 @@
+package config
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/dimacurrentai/pinghook/internal/check"
+)
+
+func TestParse(t *testing.T) {
+	cfg, err := Parse(strings.NewReader(`{
+		"interval": "30s",
+		"webhook": "https://hooks.example.com/x",
+		"targets": [
+			{"name": "api", "kind": "http", "addr": "https://example.com/healthz"},
+			{"name": "db", "kind": "tcp", "addr": "db.internal:5432", "timeout": "2s"}
+		]
+	}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Interval != 30*time.Second || len(cfg.Targets) != 2 {
+		t.Fatalf("unexpected config: %+v", cfg)
+	}
+	if cfg.Targets[1].Kind != check.KindTCP || cfg.Targets[1].Timeout != 2*time.Second {
+		t.Fatalf("unexpected second target: %+v", cfg.Targets[1])
+	}
+}
+
+func parseErr(t *testing.T, doc string) error {
+	t.Helper()
+	_, err := Parse(strings.NewReader(doc))
+	if err == nil {
+		t.Fatalf("want an error for %s", doc)
+	}
+	return err
+}
+
+func TestParseRejectsUnknownKind(t *testing.T) {
+	err := parseErr(t, `{"webhook": "x", "targets": [{"name": "a", "kind": "gopher", "addr": "a"}]}`)
+	if !strings.Contains(err.Error(), "gopher") {
+		t.Fatalf("the error should name the bad value: %v", err)
+	}
+}
+
+func TestParseRejectsUnknownField(t *testing.T) {
+	parseErr(t, `{"webhook": "x", "intervall": "1s", "targets": []}`)
+}
+
+func TestParseRequiresWebhook(t *testing.T) {
+	parseErr(t, `{"targets": []}`)
+}
