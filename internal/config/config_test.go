@@ -51,3 +51,13 @@ func TestParseRejectsUnknownField(t *testing.T) {
 func TestParseRequiresWebhook(t *testing.T) {
 	parseErr(t, `{"targets": []}`)
 }
+
+func TestParseRejectsDuplicateNames(t *testing.T) {
+	parseErr(t, `{"webhook": "x", "targets": [
+		{"name": "a", "kind": "tcp", "addr": "a:1"},
+		{"name": "a", "kind": "tcp", "addr": "b:1"}]}`)
+}
+
+func TestParseRejectsTinyInterval(t *testing.T) {
+	parseErr(t, `{"webhook": "x", "interval": "10ms", "targets": []}`)
+}
