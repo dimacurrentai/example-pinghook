@@ -3,6 +3,7 @@ package config
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -13,6 +14,10 @@ import (
 
 // DefaultInterval applies when the config does not set one.
 const DefaultInterval = time.Minute
+
+// MinInterval is the shortest interval accepted. Anything below it would have
+// the checks overlap their own timeouts.
+const MinInterval = time.Second
 
 type file struct {
 	Interval string        `json:"interval"`
@@ -67,19 +72,36 @@ func Parse(r io.Reader) (*Config, error) {
 		if err != nil {
 			return nil, fmt.Errorf("interval: %w", err)
 		}
+
+		if d < MinInterval {
+			return nil, fmt.Errorf("interval %s is below the minimum of %s", d, MinInterval)
+		}
 		cfg.Interval = d
 	}
+	seen := map[string]bool{}
 	for i, e := range f.Targets {
 		t, err := e.target()
 		if err != nil {
 			return nil, fmt.Errorf("target %d (%q): %w", i+1, e.Name, err)
 		}
+
+		if seen[t.Name] {
+			return nil, fmt.Errorf("target %d: duplicate name %q", i+1, t.Name)
+		}
+		seen[t.Name] = true
 		cfg.Targets = append(cfg.Targets, t)
 	}
 	return cfg, nil
 }
 
 func (e targetEntry) target() (check.Target, error) {
+
+	if e.Name == "" {
+		return check.Target{}, errors.New("name is required")
+	}
+	if e.Addr == "" {
+		return check.Target{}, errors.New("addr is required")
+	}
 	kind, err := check.ParseCheckKind(e.Kind)
 	if err != nil {
 		return check.Target{}, err
