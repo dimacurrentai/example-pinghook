@@ -61,3 +61,9 @@ func TestParseRejectsDuplicateNames(t *testing.T) {
 func TestParseRejectsTinyInterval(t *testing.T) {
 	parseErr(t, `{"webhook": "x", "interval": "10ms", "targets": []}`)
 }
+
+func TestExampleConfigParses(t *testing.T) {
+	if _, err := Load("../../pinghook.example.json"); err != nil {
+		t.Fatal(err)
+	}
+}
