@@ -1,6 +1,62 @@
 # pinghook
 
-A small uptime checker: it probes a list of targets and posts a webhook when
-one of them changes state.
+A small uptime checker: it probes a list of targets on an interval and posts
+a webhook when one of them changes state. Go 1.22+, standard library only.
 
-Work in progress. Go 1.22+, standard library only.
+## Quick start
+
+    go build -o pinghook ./cmd/pinghook
+    cp pinghook.example.json pinghook.json
+    ./pinghook -config pinghook.json
+
+Stop it with Ctrl-C or SIGTERM.
+
+## Configuration
+
+The config is JSON: the standard library has no YAML parser and a config file
+is not worth a dependency. It is strict on purpose. Unknown fields
+and unknown values are a startup error, because a typo in `"kind"` that
+silently turns a check off is worse than a daemon that refuses to start.
+
+| field | meaning |
+| --- | --- |
+| `interval` | how often to check, e.g. `30s`; default `1m`, minimum `1s` |
+| `webhook` | URL that receives the alerts |
+| `targets[].name` | unique name of the target |
+| `targets[].kind` | how to probe it, see below |
+| `targets[].addr` | what to probe; its meaning depends on the kind |
+| `targets[].timeout` | optional, default `5s` |
+
+See `pinghook.example.json` for a complete file.
+
+## Check kinds
+
+- `http`: `addr` is a URL. Up when a GET answers with a status from 200 to 399.
+- `tcp`: `addr` is `host:port`. Up when a connection opens.
+- `icmp`: `addr` is a host. Up when it answers one echo request. Needs root (raw sockets).
+
+Only these kinds exist. Anything else, including a kind that used to exist,
+is rejected when pinghook starts.
+
+## Webhook
+
+pinghook POSTs one JSON event per state change.
+
+    {
+      "target": "api",
+      "kind": "http",
+      "up": false,
+      "error": "unexpected status 503",
+      "at": "2026-09-15T09:14:03Z"
+    }
+
+## Layout
+
+    cmd/pinghook      entry point: flags, signals, wiring
+    internal/config   JSON config loading and validation
+    internal/check    probes (one file per check kind) and the webhook dispatcher
+    internal/monitor  the loop: run checks, notify on state change
+
+## Contributing
+
+See CONTRIBUTING.md.
