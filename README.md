@@ -26,6 +26,7 @@ silently turns a check off is worse than a daemon that refuses to start.
 | `targets[].kind` | how to probe it, see below |
 | `targets[].addr` | what to probe; its meaning depends on the kind |
 | `targets[].timeout` | optional, default `5s` |
+| `targets[].severity` | optional, one of `info`, `warn`, `page`; default `page` |
 
 See `pinghook.example.json` for a complete file.
 
@@ -38,6 +39,11 @@ See `pinghook.example.json` for a complete file.
 Only these kinds exist. Anything else, including a kind that used to exist,
 is rejected when pinghook starts.
 
+## Severity
+
+Every target has a `severity`, one of `info`, `warn`, `page` (default `page`).
+It is included in the webhook payload.
+
 ## Webhook
 
 pinghook POSTs one JSON event per state change.
@@ -45,6 +51,7 @@ pinghook POSTs one JSON event per state change.
     {
       "target": "api",
       "kind": "http",
+      "severity": "page",
       "up": false,
       "error": "unexpected status 503",
       "at": "2026-09-15T09:14:03Z"
@@ -54,7 +61,7 @@ pinghook POSTs one JSON event per state change.
 
     cmd/pinghook      entry point: flags, signals, wiring
     internal/config   JSON config loading and validation
-    internal/check    probes (one file per check kind) and the webhook dispatcher
+    internal/check    probes (one file per check kind), severity and the webhook dispatcher
     internal/monitor  the loop: run checks, notify on state change
 
 ## Contributing

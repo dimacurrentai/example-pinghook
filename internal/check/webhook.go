@@ -11,12 +11,12 @@ import (
 
 // Event is one state change of one target.
 type Event struct {
-	Target string    `json:"target"`
-	Kind   CheckKind `json:"kind"`
-
-	Up    bool      `json:"up"`
-	Error string    `json:"error,omitempty"`
-	At    time.Time `json:"at"`
+	Target   string    `json:"target"`
+	Kind     CheckKind `json:"kind"`
+	Severity Severity  `json:"severity"`
+	Up       bool      `json:"up"`
+	Error    string    `json:"error,omitempty"`
+	At       time.Time `json:"at"`
 }
 
 // Dispatcher delivers events to a webhook URL.

@@ -2,8 +2,8 @@
   "interval": "30s",
   "webhook": "https://hooks.example.com/pinghook",
   "targets": [
-    {"name": "api", "kind": "http", "addr": "https://api.example.com/healthz"},
-    {"name": "db", "kind": "tcp", "addr": "db.internal.example.com:5432"},
-    {"name": "gateway", "kind": "icmp", "addr": "10.0.0.1"}
+    {"name": "api", "kind": "http", "addr": "https://api.example.com/healthz", "severity": "page"},
+    {"name": "db", "kind": "tcp", "addr": "db.internal.example.com:5432", "severity": "page"},
+    {"name": "gateway", "kind": "icmp", "addr": "10.0.0.1", "severity": "warn"}
   ]
 }

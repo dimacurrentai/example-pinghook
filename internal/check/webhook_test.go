@@ -37,14 +37,14 @@ func newServer(t *testing.T) (*httptest.Server, *recorder) {
 	return srv, rec
 }
 
-func event(up bool) Event {
-	return Event{Target: "api", Kind: KindHTTP, Up: up, At: time.Now()}
+func event(sev Severity, up bool) Event {
+	return Event{Target: "api", Kind: KindHTTP, Severity: sev, Up: up, At: time.Now()}
 }
 
 func TestNotifyPostsTheEvent(t *testing.T) {
 	srv, rec := newServer(t)
 	d := NewDispatcher(srv.URL)
-	if err := d.Notify(context.Background(), event(false)); err != nil {
+	if err := d.Notify(context.Background(), event(SeverityPage, false)); err != nil {
 		t.Fatal(err)
 	}
 	if rec.count() != 1 {
