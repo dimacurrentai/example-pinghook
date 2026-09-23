@@ -41,7 +41,7 @@ func event(sev Severity, up bool) Event {
 	return Event{Target: "api", Kind: KindHTTP, Severity: sev, Up: up, At: time.Now()}
 }
 
-func TestNotifyPostsTheEvent(t *testing.T) {
+func TestPageIsSentImmediately(t *testing.T) {
 	srv, rec := newServer(t)
 	d := NewDispatcher(srv.URL)
 	if err := d.Notify(context.Background(), event(SeverityPage, false)); err != nil {
@@ -50,7 +50,44 @@ func TestNotifyPostsTheEvent(t *testing.T) {
 	if rec.count() != 1 {
 		t.Fatalf("want 1 request, got %d", rec.count())
 	}
-	if got := rec.bodies[0]["target"]; got != "api" {
-		t.Fatalf("target = %v", got)
+
+	if got := rec.bodies[0]["severity"]; got != "page" {
+		t.Fatalf("severity = %v", got)
+	}
+}
+
+func TestWarnIsBatched(t *testing.T) {
+	srv, rec := newServer(t)
+	d := NewDispatcher(srv.URL)
+	ctx := context.Background()
+	d.Notify(ctx, event(SeverityWarn, false))
+	d.Notify(ctx, event(SeverityWarn, true))
+	if rec.count() != 0 {
+		t.Fatalf("warn must wait for the batch, got %d requests", rec.count())
+	}
+	if err := d.Flush(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if rec.count() != 1 {
+		t.Fatalf("want 1 batch request, got %d", rec.count())
+	}
+
+	if evs, _ := rec.bodies[0]["batch"].([]any); len(evs) != 2 {
+		t.Fatalf("want 2 events in the batch, got %d", len(evs))
+	}
+
+	if err := d.Flush(ctx); err != nil || rec.count() != 1 {
+		t.Fatalf("an empty flush must not post (err=%v, requests=%d)", err, rec.count())
+	}
+}
+
+func TestInfoIsNeverSent(t *testing.T) {
+	srv, rec := newServer(t)
+	d := NewDispatcher(srv.URL)
+	ctx := context.Background()
+	d.Notify(ctx, event(SeverityInfo, false))
+	d.Flush(ctx)
+	if rec.count() != 0 {
+		t.Fatalf("info must not be sent, got %d requests", rec.count())
 	}
 }

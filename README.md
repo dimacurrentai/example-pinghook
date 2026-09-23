@@ -41,12 +41,20 @@ is rejected when pinghook starts.
 
 ## Severity
 
-Every target has a `severity`, one of `info`, `warn`, `page` (default `page`).
-It is included in the webhook payload.
+Every target has a `severity`, one of `info`, `warn`, `page`. It decides what
+happens when the target changes state:
+
+- `page`: the webhook is called immediately. Use it for things that should
+  wake someone up.
+- `warn`: the event is queued and sent in one batch every 10 minutes.
+- `info`: logged, never sent.
+
+The default is `page`. There is deliberately no level above `page`.
 
 ## Webhook
 
-pinghook POSTs one JSON event per state change.
+pinghook POSTs JSON. A page alert is one event; a warn batch wraps the queued
+events in `{"batch": [...]}`.
 
     {
       "target": "api",
@@ -54,7 +62,7 @@ pinghook POSTs one JSON event per state change.
       "severity": "page",
       "up": false,
       "error": "unexpected status 503",
-      "at": "2026-09-15T09:14:03Z"
+      "at": "2026-09-23T09:14:03Z"
     }
 
 ## Layout

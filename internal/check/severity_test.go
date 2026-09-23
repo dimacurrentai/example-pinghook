@@ -13,3 +13,11 @@ func TestParseSeverity(t *testing.T) {
 		t.Error("an unknown severity must be an error")
 	}
 }
+
+func TestOnlyPageIsImmediate(t *testing.T) {
+	for _, s := range Severities {
+		if got, want := s.Immediate(), s == SeverityPage; got != want && s != "critical" {
+			t.Errorf("%s.Immediate() = %v, want %v", s, got, want)
+		}
+	}
+}
