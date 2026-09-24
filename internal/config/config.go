@@ -19,6 +19,9 @@ const DefaultInterval = time.Minute
 // the checks overlap their own timeouts.
 const MinInterval = time.Second
 
+// DefaultSeverity is what a target gets when it does not name one. Page is the loudest level, so an unconfigured target is never missed.
+const DefaultSeverity = check.SeverityPage
+
 type file struct {
 	Interval string        `json:"interval"`
 	Webhook  string        `json:"webhook"`
@@ -26,10 +29,11 @@ type file struct {
 }
 
 type targetEntry struct {
-	Name    string `json:"name"`
-	Kind    string `json:"kind"`
-	Addr    string `json:"addr"`
-	Timeout string `json:"timeout"`
+	Name     string `json:"name"`
+	Kind     string `json:"kind"`
+	Addr     string `json:"addr"`
+	Timeout  string `json:"timeout"`
+	Severity string `json:"severity"`
 }
 
 // Config is a validated config file.
@@ -114,5 +118,14 @@ func (e targetEntry) target() (check.Target, error) {
 		}
 		t.Timeout = d
 	}
+
+	sev := DefaultSeverity
+	if e.Severity != "" {
+		sev, err = check.ParseSeverity(e.Severity)
+		if err != nil {
+			return check.Target{}, err
+		}
+	}
+	t.Severity = sev
 	return t, nil
 }

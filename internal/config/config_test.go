@@ -67,3 +67,27 @@ func TestExampleConfigParses(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestSeverityDefault(t *testing.T) {
+	cfg, err := Parse(strings.NewReader(`{"webhook": "x", "targets": [{"name": "a", "kind": "tcp", "addr": "a:1"}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := cfg.Targets[0].Severity; got != check.SeverityPage {
+		t.Fatalf("default severity = %q", got)
+	}
+}
+
+func TestSeverityIsParsed(t *testing.T) {
+	cfg, err := Parse(strings.NewReader(`{"webhook": "x", "targets": [{"name": "a", "kind": "tcp", "addr": "a:1", "severity": "info"}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := cfg.Targets[0].Severity; got != check.SeverityInfo {
+		t.Fatalf("severity = %q", got)
+	}
+}
+
+func TestParseRejectsUnknownSeverity(t *testing.T) {
+	parseErr(t, `{"webhook": "x", "targets": [{"name": "a", "kind": "tcp", "addr": "a:1", "severity": "fatal"}]}`)
+}

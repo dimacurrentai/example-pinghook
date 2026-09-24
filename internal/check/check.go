@@ -12,10 +12,11 @@ const DefaultTimeout = 5 * time.Second
 
 // Target is one thing to probe.
 type Target struct {
-	Name    string
-	Kind    CheckKind
-	Addr    string
-	Timeout time.Duration
+	Name     string
+	Kind     CheckKind
+	Addr     string
+	Timeout  time.Duration
+	Severity Severity
 }
 
 // Result is the outcome of one probe.

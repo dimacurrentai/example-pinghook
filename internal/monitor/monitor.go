@@ -60,10 +60,11 @@ func (m *Monitor) record(ctx context.Context, t check.Target, r check.Result) {
 		return
 	}
 	e := check.Event{
-		Target: t.Name,
-		Kind:   t.Kind,
-		Up:     r.Up,
-		At:     time.Now().UTC(),
+		Target:   t.Name,
+		Kind:     t.Kind,
+		Severity: t.Severity,
+		Up:       r.Up,
+		At:       time.Now().UTC(),
 	}
 	if r.Err != nil {
 		e.Error = r.Err.Error()
