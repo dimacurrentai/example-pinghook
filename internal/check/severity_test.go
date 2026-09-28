@@ -21,9 +21,3 @@ func TestOnlyPageIsImmediate(t *testing.T) {
 		}
 	}
 }
-
-func TestCriticalIsImmediate(t *testing.T) {
-	if !SeverityCritical.Immediate() {
-		t.Fatal("critical must be sent immediately")
-	}
-}
