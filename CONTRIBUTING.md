@@ -1,6 +1,6 @@
 # Contributing
 
-pinghook is small and we want it to stay small.
+pinghook is small and we want it to stay small. Read docs/decisions.md before proposing a change to anything it covers.
 
 ## Commits
 
@@ -8,7 +8,7 @@ pinghook is small and we want it to stay small.
   summary: `check: add dns kind`, `config: reject duplicate target names`.
   Use `docs:` for documentation and `cmd/pinghook:` for the entry point.
 - Put the reason in the body. The diff says what changed; the message says
-  why.
+  why. Decisions that are not obvious also go in docs/decisions.md.
 - Undo a change with `git revert` and say why in the message. Do not rewrite
   history on `main`.
 
@@ -27,5 +27,5 @@ so the branch stays visible in the history.
 ## Enums
 
 Check kinds and severities are closed sets with a `Parse` function. Adding or
-removing a value needs a README update, and a test that the config loader
+removing a value needs a decision entry, a README update, and a test that the config loader
 accepts or rejects it.
