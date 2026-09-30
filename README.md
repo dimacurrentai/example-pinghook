@@ -14,7 +14,7 @@ Stop it with Ctrl-C or SIGTERM.
 ## Configuration
 
 The config is JSON: the standard library has no YAML parser and a config file
-is not worth a dependency. It is strict on purpose. Unknown fields
+is not worth a dependency (ADR-001). It is strict on purpose. Unknown fields
 and unknown values are a startup error, because a typo in `"kind"` that
 silently turns a check off is worse than a daemon that refuses to start.
 
@@ -49,7 +49,7 @@ happens when the target changes state:
 - `warn`: the event is queued and sent in one batch every 10 minutes.
 - `info`: logged, never sent.
 
-The default is `page`. There is deliberately no level above `page`.
+The default is `page`. There is deliberately no level above `page` (docs/decisions.md, ADR-002).
 
 ## Webhook
 
@@ -74,4 +74,4 @@ events in `{"batch": [...]}`.
 
 ## Contributing
 
-See CONTRIBUTING.md.
+See CONTRIBUTING.md. Why things are the way they are is in docs/decisions.md.
