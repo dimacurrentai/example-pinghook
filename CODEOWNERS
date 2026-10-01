@@ -1,0 +1,5 @@
+# Every change needs a review from one of these people.
+*                    rafael@example.com
+/internal/notify/    hanna.k@example.com rafael@example.com
+/internal/check/     hanna.k@example.com rafael@example.com
+/docs/               rafael@example.com
