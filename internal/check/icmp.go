@@ -2,7 +2,10 @@ package check
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"net"
+	"os"
 )
 
 // checkICMP sends one echo request and waits for any reply. It needs a raw
@@ -12,6 +15,9 @@ func checkICMP(ctx context.Context, host string) error {
 	conn, err := d.DialContext(ctx, "ip4:icmp", host)
 
 	if err != nil {
+		if errors.Is(err, os.ErrPermission) {
+			return fmt.Errorf("icmp needs root or CAP_NET_RAW: %w", err)
+		}
 		return err
 	}
 
