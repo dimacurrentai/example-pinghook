@@ -91,3 +91,9 @@ func TestSeverityIsParsed(t *testing.T) {
 func TestParseRejectsUnknownSeverity(t *testing.T) {
 	parseErr(t, `{"webhook": "x", "targets": [{"name": "a", "kind": "tcp", "addr": "a:1", "severity": "fatal"}]}`)
 }
+
+func TestParseRejectsICMP(t *testing.T) {
+	// icmp was removed because it needs root; configs that still use it must
+	// fail at startup, not run without the check.
+	parseErr(t, `{"webhook": "x", "targets": [{"name": "gw", "kind": "icmp", "addr": "10.0.0.1"}]}`)
+}
