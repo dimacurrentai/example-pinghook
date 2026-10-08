@@ -38,3 +38,22 @@ acknowledgements; pinghook does not.
 
 Consequences: severity stays a one-of-three enum. Anyone proposing a new level
 should say what the receiver does differently for it.
+
+## ADR-003: Remove the `icmp` check kind (2026-10-08)
+
+Status: accepted. Replaces the icmp part of the first check kinds.
+
+Context: `icmp` was added on 2026-09-14. It needs a raw socket, so it only
+works as root or with CAP_NET_RAW. In the container deployment pinghook runs
+as an unprivileged user, and every icmp target reported down and paged
+(2026-10-07 made the error message clear, but the pages still happened).
+
+Decision: pinghook runs without privileges, always. The `icmp` kind is
+removed, and a config that still uses it fails at startup with an
+explanation. Use `tcp` against a port that the host serves, or `http`.
+
+Alternatives considered: unprivileged ICMP datagram sockets (depends on the
+`net.ipv4.ping_group_range` sysctl, absent on some hosts and macOS differs);
+shelling out to `ping` (a binary dependency, and output to parse).
+
+Consequences: no way to monitor a host that exposes no TCP port.
