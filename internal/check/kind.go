@@ -28,5 +28,9 @@ func ParseCheckKind(s string) (CheckKind, error) {
 		names = append(names, string(k))
 	}
 
+	if s == "icmp" {
+		return "", fmt.Errorf("check kind %q was removed: it needs raw sockets, and so root (see docs/decisions.md, ADR-003); use tcp or http instead", s)
+	}
+
 	return "", fmt.Errorf("unknown check kind %q (supported: %s)", s, strings.Join(names, ", "))
 }
