@@ -4,6 +4,7 @@ package monitor
 import (
 	"context"
 	"log"
+	"sync"
 	"time"
 
 	"github.com/dimacurrentai/pinghook/internal/check"
@@ -40,13 +41,24 @@ func (m *Monitor) Run(ctx context.Context) {
 	}
 }
 
-// Once runs one round of checks, one target after the other.
+// Once runs one round of checks. Targets are probed concurrently, so a slow
+// target cannot hold up the others, and their results are recorded in order.
 func (m *Monitor) Once(ctx context.Context) {
 	if m.state == nil {
 		m.state = map[string]bool{}
 	}
-	for _, t := range m.Targets {
-		m.record(ctx, t, check.Run(ctx, t))
+	results := make([]check.Result, len(m.Targets))
+	var wg sync.WaitGroup
+	for i, t := range m.Targets {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			results[i] = check.Run(ctx, t)
+		}()
+	}
+	wg.Wait()
+	for i, t := range m.Targets {
+		m.record(ctx, t, results[i])
 	}
 }
 
