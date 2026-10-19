@@ -3,6 +3,7 @@
   "webhook": "https://hooks.example.com/pinghook",
   "targets": [
     {"name": "api", "kind": "http", "addr": "https://api.example.com/healthz", "severity": "page"},
-    {"name": "db", "kind": "tcp", "addr": "db.internal.example.com:5432", "severity": "page"}
+    {"name": "db", "kind": "tcp", "addr": "db.internal.example.com:5432", "severity": "page"},
+    {"name": "zone", "kind": "dns", "addr": "example.com", "severity": "warn"}
   ]
 }

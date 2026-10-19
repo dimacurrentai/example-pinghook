@@ -34,6 +34,7 @@ See `pinghook.example.json` for a complete file.
 
 - `http`: `addr` is a URL. Up when a GET answers with a status from 200 to 399.
 - `tcp`: `addr` is `host:port`. Up when a connection opens.
+- `dns`: `addr` is a hostname. Up when it resolves to at least one address with the system resolver.
 
 Only these kinds exist. Anything else, including a kind that used to exist,
 is rejected when pinghook starts.
