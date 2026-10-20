@@ -11,10 +11,11 @@ type CheckKind string
 const (
 	KindHTTP CheckKind = "http"
 	KindTCP  CheckKind = "tcp"
+	KindDNS  CheckKind = "dns"
 )
 
 // CheckKinds lists every supported kind.
-var CheckKinds = []CheckKind{KindHTTP, KindTCP}
+var CheckKinds = []CheckKind{KindHTTP, KindTCP, KindDNS}
 
 // ParseCheckKind turns a config value into a CheckKind. Unknown values are an
 // error on purpose: a typo must stop the daemon at startup instead of

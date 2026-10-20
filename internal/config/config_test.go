@@ -97,3 +97,13 @@ func TestParseRejectsICMP(t *testing.T) {
 	// fail at startup, not run without the check.
 	parseErr(t, `{"webhook": "x", "targets": [{"name": "gw", "kind": "icmp", "addr": "10.0.0.1"}]}`)
 }
+
+func TestParseAcceptsDNS(t *testing.T) {
+	cfg, err := Parse(strings.NewReader(`{"webhook": "x", "targets": [{"name": "zone", "kind": "dns", "addr": "example.com"}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Targets[0].Kind != check.KindDNS {
+		t.Fatalf("kind = %q", cfg.Targets[0].Kind)
+	}
+}
