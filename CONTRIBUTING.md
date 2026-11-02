@@ -29,3 +29,9 @@ so the branch stays visible in the history.
 Check kinds and severities are closed sets with a `Parse` function. Adding or
 removing a value needs a decision entry, a README update, and a test that the config loader
 accepts or rejects it.
+
+## Package boundaries
+
+`check` must not know about alerting and `notify` must not import `check`.
+If a change needs one to know about the other, the glue belongs in
+`monitor`.
