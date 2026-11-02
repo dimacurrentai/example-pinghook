@@ -11,9 +11,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/dimacurrentai/pinghook/internal/check"
 	"github.com/dimacurrentai/pinghook/internal/config"
 	"github.com/dimacurrentai/pinghook/internal/monitor"
+	"github.com/dimacurrentai/pinghook/internal/notify"
 )
 
 func main() {
@@ -31,7 +31,7 @@ func main() {
 	logger := log.New(os.Stderr, "pinghook: ", log.LstdFlags)
 	logger.Printf("watching %d targets every %s", len(cfg.Targets), cfg.Interval)
 
-	d := check.NewDispatcher(cfg.Webhook)
+	d := notify.NewDispatcher(cfg.Webhook)
 	m := &monitor.Monitor{Targets: cfg.Targets, Interval: cfg.Interval, Notifier: d, Log: logger}
 
 	// warn events are queued by the dispatcher; send them every BatchInterval
@@ -39,13 +39,13 @@ func main() {
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		flushEvery(ctx, d, check.BatchInterval, logger)
+		flushEvery(ctx, d, notify.BatchInterval, logger)
 	}()
 	m.Run(ctx)
 	<-done
 }
 
-func flushEvery(ctx context.Context, d *check.Dispatcher, every time.Duration, logger *log.Logger) {
+func flushEvery(ctx context.Context, d *notify.Dispatcher, every time.Duration, logger *log.Logger) {
 	t := time.NewTicker(every)
 	defer t.Stop()
 	for {
@@ -59,7 +59,7 @@ func flushEvery(ctx context.Context, d *check.Dispatcher, every time.Duration, l
 	}
 }
 
-func flush(d *check.Dispatcher, logger *log.Logger) {
+func flush(d *notify.Dispatcher, logger *log.Logger) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	if err := d.Flush(ctx); err != nil {
