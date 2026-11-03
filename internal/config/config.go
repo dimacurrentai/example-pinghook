@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/dimacurrentai/pinghook/internal/check"
+	"github.com/dimacurrentai/pinghook/internal/notify"
 )
 
 // DefaultInterval applies when the config does not set one.
@@ -20,7 +21,7 @@ const DefaultInterval = time.Minute
 const MinInterval = time.Second
 
 // DefaultSeverity is what a target gets when it does not name one. Page is the loudest level, so an unconfigured target is never missed.
-const DefaultSeverity = check.SeverityPage
+const DefaultSeverity = notify.SeverityPage
 
 type file struct {
 	Interval string        `json:"interval"`
@@ -121,7 +122,7 @@ func (e targetEntry) target() (check.Target, error) {
 
 	sev := DefaultSeverity
 	if e.Severity != "" {
-		sev, err = check.ParseSeverity(e.Severity)
+		sev, err = notify.ParseSeverity(e.Severity)
 		if err != nil {
 			return check.Target{}, err
 		}

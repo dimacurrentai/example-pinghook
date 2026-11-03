@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/dimacurrentai/pinghook/internal/check"
+	"github.com/dimacurrentai/pinghook/internal/notify"
 )
 
 func TestParse(t *testing.T) {
@@ -73,7 +74,7 @@ func TestSeverityDefault(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := cfg.Targets[0].Severity; got != check.SeverityPage {
+	if got := cfg.Targets[0].Severity; got != notify.SeverityPage {
 		t.Fatalf("default severity = %q", got)
 	}
 }
@@ -83,7 +84,7 @@ func TestSeverityIsParsed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := cfg.Targets[0].Severity; got != check.SeverityInfo {
+	if got := cfg.Targets[0].Severity; got != notify.SeverityInfo {
 		t.Fatalf("severity = %q", got)
 	}
 }

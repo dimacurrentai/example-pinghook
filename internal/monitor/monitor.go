@@ -8,11 +8,12 @@ import (
 	"time"
 
 	"github.com/dimacurrentai/pinghook/internal/check"
+	"github.com/dimacurrentai/pinghook/internal/notify"
 )
 
 // Notifier receives state changes.
 type Notifier interface {
-	Notify(ctx context.Context, e check.Event) error
+	Notify(ctx context.Context, e notify.Event) error
 }
 
 // Monitor probes Targets every Interval and tells Notifier when one of them
@@ -71,9 +72,9 @@ func (m *Monitor) record(ctx context.Context, t check.Target, r check.Result) {
 	if seen && prev == r.Up {
 		return
 	}
-	e := check.Event{
+	e := notify.Event{
 		Target:   t.Name,
-		Kind:     t.Kind,
+		Kind:     string(t.Kind),
 		Severity: t.Severity,
 		Up:       r.Up,
 		At:       time.Now().UTC(),

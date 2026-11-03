@@ -1,4 +1,4 @@
-package check
+package notify
 
 import (
 	"bytes"
@@ -13,7 +13,7 @@ import (
 // Event is one state change of one target.
 type Event struct {
 	Target   string    `json:"target"`
-	Kind     CheckKind `json:"kind"`
+	Kind     string    `json:"kind"`
 	Severity Severity  `json:"severity"`
 	Up       bool      `json:"up"`
 	Error    string    `json:"error,omitempty"`

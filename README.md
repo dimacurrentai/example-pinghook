@@ -69,8 +69,12 @@ events in `{"batch": [...]}`.
 
     cmd/pinghook      entry point: flags, signals, wiring
     internal/config   JSON config loading and validation
-    internal/check    probes (one file per check kind), severity and the webhook dispatcher
+    internal/check    probes: one file per check kind
+    internal/notify   severity, the webhook payload, and warn batching
     internal/monitor  the loop: run checks, notify on state change
+
+`check` knows how to probe and nothing about alerting; `notify` knows how to
+alert and nothing about probing. `monitor` is the only place that knows both.
 
 ## Contributing
 

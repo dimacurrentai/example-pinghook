@@ -1,4 +1,4 @@
-package check
+package notify
 
 import (
 	"context"
@@ -38,7 +38,7 @@ func newServer(t *testing.T) (*httptest.Server, *recorder) {
 }
 
 func event(sev Severity, up bool) Event {
-	return Event{Target: "api", Kind: KindHTTP, Severity: sev, Up: up, At: time.Now()}
+	return Event{Target: "api", Kind: "http", Severity: sev, Up: up, At: time.Now()}
 }
 
 func TestPageIsSentImmediately(t *testing.T) {

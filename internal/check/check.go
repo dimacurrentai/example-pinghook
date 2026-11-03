@@ -5,6 +5,8 @@ import (
 	"context"
 	"fmt"
 	"time"
+
+	"github.com/dimacurrentai/pinghook/internal/notify"
 )
 
 // DefaultTimeout applies to targets that do not set their own.
@@ -16,7 +18,7 @@ type Target struct {
 	Kind     CheckKind
 	Addr     string
 	Timeout  time.Duration
-	Severity Severity
+	Severity notify.Severity
 }
 
 // Result is the outcome of one probe.
