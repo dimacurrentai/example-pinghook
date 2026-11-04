@@ -53,17 +53,27 @@ The default is `page`. There is deliberately no level above `page` (docs/decisio
 
 ## Webhook
 
-pinghook POSTs JSON. A page alert is one event; a warn batch wraps the queued
-events in `{"batch": [...]}`.
+pinghook POSTs JSON. The body always has the same shape: a `version` and a
+list of `events`. A page alert has one event; a warn batch has as many as were
+queued.
 
     {
-      "target": "api",
-      "kind": "http",
-      "severity": "page",
-      "up": false,
-      "error": "unexpected status 503",
-      "at": "2026-09-23T09:14:03Z"
+      "version": 1,
+      "events": [
+        {
+          "target": "api",
+          "kind": "http",
+          "severity": "page",
+          "up": false,
+          "error": "unexpected status 503",
+          "at": "2026-11-05T09:14:03Z"
+        }
+      ]
     }
+
+`version` changes only when the shape changes in a way a receiver would
+notice; new fields are added without a bump. Version 0, which
+had no `version` field and sent a bare event, is gone.
 
 ## Layout
 

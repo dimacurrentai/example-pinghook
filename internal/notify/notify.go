@@ -20,8 +20,14 @@ type Event struct {
 	At       time.Time `json:"at"`
 }
 
-type batchBody struct {
-	Batch []Event `json:"batch"`
+// PayloadVersion is the "version" field of every webhook body. Bump it when
+// the shape of the body changes in a way a receiver would notice; adding a
+// field is not such a change.
+const PayloadVersion = 1
+
+type payload struct {
+	Version int     `json:"version"`
+	Events  []Event `json:"events"`
 }
 
 // BatchInterval is how often queued warn events are sent in one batch.
@@ -47,7 +53,7 @@ func NewDispatcher(url string) *Dispatcher {
 func (d *Dispatcher) Notify(ctx context.Context, e Event) error {
 	switch {
 	case e.Severity.Immediate():
-		return d.post(ctx, e)
+		return d.post(ctx, payload{Version: PayloadVersion, Events: []Event{e}})
 	case e.Severity == SeverityWarn:
 		d.mu.Lock()
 		d.pending = append(d.pending, e)
@@ -66,7 +72,7 @@ func (d *Dispatcher) Flush(ctx context.Context) error {
 	if len(events) == 0 {
 		return nil
 	}
-	if err := d.post(ctx, batchBody{Batch: events}); err != nil {
+	if err := d.post(ctx, payload{Version: PayloadVersion, Events: events}); err != nil {
 		d.mu.Lock()
 		d.pending = append(events, d.pending...)
 		d.mu.Unlock()
