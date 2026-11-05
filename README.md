@@ -72,7 +72,7 @@ queued.
     }
 
 `version` changes only when the shape changes in a way a receiver would
-notice; new fields are added without a bump. Version 0, which
+notice; new fields are added without a bump (ADR-004). Version 0, which
 had no `version` field and sent a bare event, is gone.
 
 ## Layout

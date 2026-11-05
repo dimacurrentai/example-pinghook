@@ -57,3 +57,19 @@ Alternatives considered: unprivileged ICMP datagram sockets (depends on the
 shelling out to `ping` (a binary dependency, and output to parse).
 
 Consequences: no way to monitor a host that exposes no TCP port.
+
+## ADR-004: Webhook payload version 1 (2026-11-05)
+
+Status: accepted.
+
+Context: version 0 sent a bare event for a page and `{"batch": [...]}` for a
+warn batch, so receivers had to guess which shape they got, and there was no
+way to tell old from new when the shape changes.
+
+Decision: every body is `{"version": 1, "events": [...]}`. A page is a body
+with one event. `version` is bumped only when a receiver would notice, such as
+a renamed or removed field; adding a field does not bump it.
+
+Consequences: breaking for version 0 receivers. There were two (the chat
+bridge and the on-call forwarder); both were updated in the same week, so
+there is no compatibility mode.
