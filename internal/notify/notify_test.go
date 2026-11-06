@@ -51,7 +51,14 @@ func TestPageIsSentImmediately(t *testing.T) {
 		t.Fatalf("want 1 request, got %d", rec.count())
 	}
 
-	if got := rec.bodies[0]["severity"]; got != "page" {
+	if rec.bodies[0]["version"] != float64(PayloadVersion) {
+		t.Fatalf("version = %v", rec.bodies[0]["version"])
+	}
+	evs, _ := rec.bodies[0]["events"].([]any)
+	if len(evs) != 1 {
+		t.Fatalf("want 1 event in the body, got %d", len(evs))
+	}
+	if got := evs[0].(map[string]any)["severity"]; got != "page" {
 		t.Fatalf("severity = %v", got)
 	}
 }
@@ -72,7 +79,10 @@ func TestWarnIsBatched(t *testing.T) {
 		t.Fatalf("want 1 batch request, got %d", rec.count())
 	}
 
-	if evs, _ := rec.bodies[0]["batch"].([]any); len(evs) != 2 {
+	if rec.bodies[0]["version"] != float64(PayloadVersion) {
+		t.Fatalf("version = %v", rec.bodies[0]["version"])
+	}
+	if evs, _ := rec.bodies[0]["events"].([]any); len(evs) != 2 {
 		t.Fatalf("want 2 events in the batch, got %d", len(evs))
 	}
 
