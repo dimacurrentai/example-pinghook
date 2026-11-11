@@ -44,7 +44,7 @@ type Dispatcher struct {
 
 // NewDispatcher returns a Dispatcher that posts to url.
 func NewDispatcher(url string) *Dispatcher {
-	return &Dispatcher{URL: url, Client: http.DefaultClient}
+	return &Dispatcher{URL: url, Client: &http.Client{Timeout: 10 * time.Second}}
 }
 
 // Notify handles one state change according to its severity: page events are
@@ -91,7 +91,7 @@ func (d *Dispatcher) post(ctx context.Context, body any) error {
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
-
+	req.Header.Set("User-Agent", "pinghook")
 	resp, err := d.Client.Do(req)
 	if err != nil {
 		return err
