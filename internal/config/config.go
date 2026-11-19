@@ -20,8 +20,8 @@ const DefaultInterval = time.Minute
 // the checks overlap their own timeouts.
 const MinInterval = time.Second
 
-// DefaultSeverity is what a target gets when it does not name one. Page is the loudest level, so an unconfigured target is never missed.
-const DefaultSeverity = notify.SeverityPage
+// DefaultSeverity is what a target gets when it does not name one. It was page until November 2026; see docs/decisions.md (ADR-005).
+const DefaultSeverity = notify.SeverityWarn
 
 type file struct {
 	Interval string        `json:"interval"`
