@@ -74,7 +74,7 @@ func TestSeverityDefault(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := cfg.Targets[0].Severity; got != notify.SeverityPage {
+	if got := cfg.Targets[0].Severity; got != notify.SeverityWarn {
 		t.Fatalf("default severity = %q", got)
 	}
 }

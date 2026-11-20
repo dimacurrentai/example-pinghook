@@ -26,7 +26,7 @@ silently turns a check off is worse than a daemon that refuses to start.
 | `targets[].kind` | how to probe it, see below |
 | `targets[].addr` | what to probe; its meaning depends on the kind |
 | `targets[].timeout` | optional, default `5s` |
-| `targets[].severity` | optional, one of `info`, `warn`, `page`; default `page` |
+| `targets[].severity` | optional, one of `info`, `warn`, `page`; default `warn` |
 
 See `pinghook.example.json` for a complete file.
 
@@ -49,7 +49,10 @@ happens when the target changes state:
 - `warn`: the event is queued and sent in one batch every 10 minutes.
 - `info`: logged, never sent.
 
-The default is `page`. There is deliberately no level above `page` (docs/decisions.md, ADR-002).
+The default is `warn`. There is deliberately no level above `page` (docs/decisions.md, ADR-002).
+
+Before November 2026 the default was `page`; targets that relied on it are now
+batched. Set `"severity": "page"` explicitly to keep the old behaviour (ADR-005).
 
 ## Webhook
 

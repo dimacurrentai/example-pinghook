@@ -73,3 +73,19 @@ a renamed or removed field; adding a field does not bump it.
 Consequences: breaking for version 0 receivers. There were two (the chat
 bridge and the on-call forwarder); both were updated in the same week, so
 there is no compatibility mode.
+
+## ADR-005: New targets default to `warn`, not `page` (2026-11-19)
+
+Status: accepted. Changes the default introduced with the severity levels on 2026-09-22.
+
+Context: `page` was the default so a forgotten severity could never be
+missed. In practice people added targets (staging, tools, a status page for a
+vendor) without thinking about severity, and October produced 42 pages, 31 of
+them from targets nobody wanted to be woken for. People started muting the
+channel, which is worse than missing an alert.
+
+Decision: the default severity is `warn`. A target that should wake someone
+up has to say `"severity": "page"`.
+
+Consequences: configs without a severity now batch instead of paging. This is
+called out in the changelog and the README.
