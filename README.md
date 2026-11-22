@@ -9,6 +9,8 @@ a webhook when one of them changes state. Go 1.22+, standard library only.
     cp pinghook.example.json pinghook.json
     ./pinghook -config pinghook.json
 
+Check a config without running it with `./pinghook -config pinghook.json -check`.
+
 Stop it with Ctrl-C or SIGTERM.
 
 ## Configuration
