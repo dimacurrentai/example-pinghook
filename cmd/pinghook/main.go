@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"flag"
+	"fmt"
 	"log"
 	"os"
 	"os/signal"
@@ -18,11 +19,17 @@ import (
 
 func main() {
 	configPath := flag.String("config", "pinghook.json", "path to the JSON config file")
+	checkOnly := flag.Bool("check", false, "validate the config and exit")
 	flag.Parse()
 
 	cfg, err := config.Load(*configPath)
 	if err != nil {
 		log.Fatalf("pinghook: %v", err)
+	}
+
+	if *checkOnly {
+		fmt.Printf("ok: %d targets, interval %s\n", len(cfg.Targets), cfg.Interval)
+		return
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
